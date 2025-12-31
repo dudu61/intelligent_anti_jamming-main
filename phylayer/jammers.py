@@ -140,3 +140,27 @@ class SimpleJammer(Transmitter):
             return self._output_power
         else:
             return 0.0
+
+
+class ControlledJammer(SimpleJammer):
+    def __init__(self, env):
+        super().__init__(env)
+        self._pending_freq = None
+
+    def setAction(self, freq):
+        self._pending_freq = int(freq) % self._env.num_of_channels
+
+    def trigger(self):
+        if self._pending_freq is None or self._packet is None:
+            return
+        self._freq_list = [self._pending_freq]
+        self._param.setFreq(self._pending_freq)
+        self.send()
+
+    def work(self, time_stamp):
+        self._time_stamp = time_stamp
+        self._tx_timer.work()
+        if self._tx_timer.timeout:
+            self._state = DevState.IDLE
+            self._tx_timer.reset()
+            self._output_power = 0.0

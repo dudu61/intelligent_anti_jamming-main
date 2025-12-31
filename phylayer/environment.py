@@ -1,6 +1,7 @@
 # Author liuxin
 # email liuxin2017125@glut.edu.cn
 # Copyright (c) 2022 liuxin. All rights reserved.
+from __future__ import annotations
 import math
 import logging
 from phylayer.device import Device, DevType

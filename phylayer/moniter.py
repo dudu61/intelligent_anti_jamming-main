@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import numpy as np
 from matplotlib import pyplot as plt
 from numpy import log10, double
@@ -16,9 +18,11 @@ class Sensor(DeviceBase):
         self._aspect = 1  # coordinate the  image width and height
         self._radiation = False
         self._sense_list: list[Device] = []
+        self._excluded_dev_list: list[Device] = []
 
     def setExcludedDevList(self, dev_list):
-        self._sense_list = self._env.getTransmitterList(dev_list)
+        self._excluded_dev_list = list(dev_list) if dev_list is not None else []
+        self._sense_list = self._env.getTransmitterList(self._excluded_dev_list)
 
     def setEnablePlot(self, en_plot):
         self._enable_plot = en_plot
@@ -33,6 +37,11 @@ class Sensor(DeviceBase):
         self._aspect = double(self._env.num_of_channels) / double(self._twl)
 
     def work(self, time_stamp):
+        # Refresh sensing list to include any newly-registered transmitters (e.g., jammers created
+        # after the sensor was initialized).
+        if self._excluded_dev_list is not None:
+            self._sense_list = self._env.getTransmitterList(self._excluded_dev_list)
+
         spec = np.zeros([self._env.num_of_channels])
         for ch in range(0, self._env.num_of_channels):
             spec[ch] = self._env.sense(self._pos, ch, self._sense_list)  # spectrum sensing

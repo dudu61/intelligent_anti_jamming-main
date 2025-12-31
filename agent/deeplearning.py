@@ -24,12 +24,11 @@ class AgentDQN:
     Max_Record_Size = 5000
 
     def __init__(self, shape, na, gama, alpha):
-        self._input_shape = shape
+        self._input_shape = list(shape)
         self._num_of_actions = na
         self._gama = gama
         self._alpha = alpha
         self._records = []
-        self._input_shape = shape
         self._model = Create_CNN(self._input_shape, self._num_of_actions)
         self._target_model = tf.keras.models.clone_model(self._model)
         self._target_model.set_weights(self._model.get_weights())

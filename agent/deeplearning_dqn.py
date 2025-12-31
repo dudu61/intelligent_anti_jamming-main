@@ -10,7 +10,7 @@ class AgentDQNClassic:
     Max_Record_Size = 5000
 
     def __init__(self, shape, na, gama, alpha):
-        self._input_shape = shape
+        self._input_shape = list(shape)
         self._num_of_actions = na
         self._gama = gama
         self._alpha = alpha
