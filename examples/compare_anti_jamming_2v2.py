@@ -18,6 +18,23 @@ from phylayer.transmitter import Transmitter
 from utils.types import DevParam, Pos
 
 
+def _repo_relative_path(path: str) -> str:
+    """Resolve relative paths against the repository root, not the current working directory."""
+    if os.path.isabs(path):
+        return path
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+    return os.path.abspath(os.path.join(repo_root, path))
+
+
+def _load_agent_model(agent, base_path: str) -> None:
+    """Load model from either Keras v3-friendly file or legacy directory path."""
+    keras_path = base_path + '.keras'
+    if os.path.exists(keras_path):
+        agent.loadModel(keras_path)
+        return
+    agent.loadModel(base_path)
+
+
 def build_pair(env, pos_a, pos_b, uplink_scheme, downlink_scheme, power, smart=False, twl=100):
     tx_a = Transmitter(env)
     rx_a = Receiver(env)
@@ -144,7 +161,7 @@ def run_dqn_variant(algo, args, mode, model_dir):
 
     if mode == 'eval':
         algo_dir = os.path.join(model_dir, algo)
-        agent0.loadModel(os.path.join(algo_dir, 'agent0'))
+        _load_agent_model(agent0, os.path.join(algo_dir, 'agent0'))
 
     node0.addAgent(agent0)
 
@@ -184,7 +201,8 @@ def run_dqn_variant(algo, args, mode, model_dir):
     if mode == 'train':
         algo_dir = os.path.join(model_dir, algo)
         os.makedirs(algo_dir, exist_ok=True)
-        agent0.saveModel(os.path.join(algo_dir, 'agent0'))
+        # Keras 3 requires a file extension for saving; keep legacy load fallback above.
+        agent0.saveModel(os.path.join(algo_dir, 'agent0.keras'))
 
     success = np.array(node0.throughput_records)
     reward = 2 * success - 1
@@ -517,7 +535,12 @@ def main():
         except Exception:
             pass
 
-    if args.mode == 'eval' and not os.path.isdir(args.model_dir):
+    args.model_dir = _repo_relative_path(args.model_dir)
+    args.output_dir = _repo_relative_path(args.output_dir)
+
+    if args.mode == 'train':
+        os.makedirs(args.model_dir, exist_ok=True)
+    elif args.mode == 'eval' and not os.path.isdir(args.model_dir):
         raise SystemExit(f'Model directory not found: {args.model_dir}')
 
     args.jam_seq0 = [0, 3, 6, 1, 4, 7, 2, 5, 8, 9]

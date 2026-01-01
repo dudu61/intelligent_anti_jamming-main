@@ -1,0 +1,9 @@
+algo=ddqn
+mode=train
+jammer=fixed
+seed=42
+slots=200
+mean_success=0.8750
+mean_reward=0.7500
+mean_interference_db=-70.1828
+mean_switch_rate=0.7050

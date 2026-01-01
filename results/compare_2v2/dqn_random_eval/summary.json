@@ -1,0 +1,18 @@
+{
+  "algo": "dqn",
+  "mode": "eval",
+  "jammer": "random",
+  "seed": 42,
+  "channels": 10,
+  "slot_period": 10,
+  "simu_times": 2000,
+  "slots": 200,
+  "mean_success": 0.795,
+  "mean_reward": 0.59,
+  "mean_interference_db": -70.82223585567867,
+  "mean_switch_rate": 0.08,
+  "unique_channels": 3,
+  "collision_rate_any": 0.2,
+  "collision_rate_jammer0": 0.09,
+  "collision_rate_jammer1": 0.115
+}
